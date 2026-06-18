@@ -1,65 +1,150 @@
-import Image from "next/image";
+import Link from "next/link";
+import { PageShell } from "@/components/page-shell";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { getDashboardSummary, getWeekends } from "@/lib/queries";
 
-export default function Home() {
+export default async function HomePage() {
+  const weekends = await getWeekends();
+  const latestWeekend = weekends[0];
+  const summary = await getDashboardSummary(latestWeekend?.id);
+  const seasonSummary = await getDashboardSummary();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <PageShell
+      title="Dashboard"
+      description="Track weekend sessions, scorecards, and player stats for your box cricket league."
+    >
+      <div className="flex flex-wrap gap-3">
+        <Link href="/scorecard" className={cn(buttonVariants())}>
+          Add scorecard
+        </Link>
+        <Link
+          href="/players"
+          className={cn(buttonVariants({ variant: "outline" }))}
+        >
+          Manage players
+        </Link>
+        <Link
+          href="/leaderboards"
+          className={cn(buttonVariants({ variant: "outline" }))}
+        >
+          View leaderboards
+        </Link>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Players</CardTitle>
+          </CardHeader>
+          <CardContent className="text-3xl font-bold">
+            {seasonSummary.playerCount}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Matches logged</CardTitle>
+          </CardHeader>
+          <CardContent className="text-3xl font-bold">
+            {seasonSummary.matchCount}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Latest session</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {latestWeekend ? (
+              <div className="space-y-1">
+                <p className="font-medium">{latestWeekend.label}</p>
+                <p className="text-sm text-muted-foreground">
+                  {summary.matchCount} matches
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No sessions yet</p>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Season MVP</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {seasonSummary.mvp ? (
+              <div className="space-y-1">
+                <p className="font-medium">{seasonSummary.mvp.name}</p>
+                <Badge variant="secondary">
+                  {seasonSummary.mvp.mvpPoints} MVP pts
+                </Badge>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No stats yet</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>Top run scorer</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {seasonSummary.topScorer ? (
+              <div>
+                <p className="text-xl font-semibold">
+                  {seasonSummary.topScorer.name}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {seasonSummary.topScorer.runs} runs · SR{" "}
+                  {seasonSummary.topScorer.strikeRate}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Add a scorecard to populate batting stats.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Top wicket taker</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {seasonSummary.topBowler ? (
+              <div>
+                <p className="text-xl font-semibold">
+                  {seasonSummary.topBowler.name}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {seasonSummary.topBowler.wickets} wickets · Eco{" "}
+                  {seasonSummary.topBowler.economy}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Add bowling figures to see leaders.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Getting started</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-muted-foreground">
+            <p>1. Add your regular players.</p>
+            <p>2. Create a weekend session for each match day.</p>
+            <p>3. Enter scorecards after each of the 8 games.</p>
+            <p>4. Check leaderboards for MVP, SR, economy, and more.</p>
+          </CardContent>
+        </Card>
+      </div>
+    </PageShell>
   );
 }

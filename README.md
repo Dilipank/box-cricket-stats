@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Box Cricket Stats
 
-## Getting Started
+Weekend box cricket analytics for your league — track players, scorecards, and leaderboards across ~40 players and 8 games per session.
 
-First, run the development server:
+## Stack
+
+- **Next.js** (App Router) + TypeScript
+- **SQLite** (file-backed at `data/cricket.db`)
+- **Drizzle ORM**
+- **Tailwind CSS** + shadcn/ui
+- **Zod** for validation
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### First-time setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Go to **Players** — add your squad (~40 players).
+2. Create a **weekend session** for each match day.
+3. Use **Add scorecard** after each game.
+4. Check **Leaderboards** for MVP, batting, bowling, and fielding stats.
 
-## Learn More
+## Stats included
 
-To learn more about Next.js, take a look at the following resources:
+- **Batting:** runs, strike rate, average, 4s, 6s, ducks
+- **Bowling:** wickets, economy, average, maidens
+- **Fielding:** catches, run-outs, direct hits
+- **MVP:** composite points from batting + bowling + fielding
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Filter leaderboards by weekend session or view full-season standings.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+SQLite database is created automatically at `data/cricket.db` on first run.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run db:push    # sync schema via Drizzle Kit
+npm run db:generate
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy (Railway)
+
+1. Push to GitHub.
+2. Create a Railway project from the repo.
+3. Set start command: `npm run build && npm run start`
+4. Mount a volume at `/app/data` so the SQLite file persists across deploys.
+
+## Project structure
+
+```text
+src/
+  app/           # pages and API routes
+  components/    # UI components and forms
+  db/            # Drizzle schema and SQLite connection
+  lib/           # queries, stats helpers, validations
+data/
+  cricket.db     # SQLite database (gitignored)
+```
